@@ -51,6 +51,7 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(dbplyr)
   library(httr)
+  library(DBI)
 })
 
 # --- STEP 1: Find and use the existing Python environment ---
@@ -70,8 +71,8 @@ if (dir.exists(user_conda_path)) {
   conda_base_path <- reticulate::miniconda_path()
 }
 
-# Define the environment name
-env_name <- "r-sparklyr-databricks-14.3"
+# Define the environment name - MUST match your cluster's Databricks Runtime version
+env_name <- "r-sparklyr-databricks-17.3"
 
 # Construct the full, direct path to the python.exe using the correct base path
 python_path <- file.path(conda_base_path, "envs", env_name, "python.exe")
@@ -95,9 +96,7 @@ cat("Successfully configured reticulate to use the correct Python environment.\n
 cat("Forcing HTTP/1.1 and disabling SSL peer verification for proxy compatibility...\n")
 httr::set_config(httr::config(http_version = 2, ssl_verifypeer = 0L))
 
-#Set the proxy
-Sys.setenv(http_proxy=Sys.getenv("http://bcpxy.nycnet:8080"))
-Sys.setenv(https_proxy=Sys.getenv("http://bcpxy.nycnet:8080"))
+#proxy is set in .Rprofile
 
 
 
@@ -163,6 +162,7 @@ tryCatch({
   sc <- spark_connect(
     method = "databricks_connect",
     cluster_id = Sys.getenv("CLUSTER_ID"),
+    version = "17.3",  # Specify the Databricks Runtime version explicitly
     config = conf  # Pass the configuration to the connection function
   )
   
@@ -173,5 +173,9 @@ tryCatch({
 })
 
 # --- Use Connection ---
-cat("Listing tables...\n")
-DBI::dbListTables(sc)
+df <- DBI::dbGetQuery(sc, "
+  SELECT * 
+  FROM your_database.your_schema.your_table 
+  LIMIT 100
+")
+View(df)

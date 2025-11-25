@@ -1,13 +1,6 @@
 # This script creates a Python 3.12 environment for databricks-connect 17.3.x
-# This matches your cluster running Spark 17.3.x
+# This matches your cluster running Databricks Runtime 17.3 LTS (Spark 3.5.x with geospatial support)
 
-#setup conda environment manually in powershell
-#reticulate::conda_create(envname = "r-sparklyr-databricks-17.3", python_version = "3.12")
-#reticulate::conda_install(
-#envname = "r-sparklyr-databricks-17.3", 
-#packages = "databricks-connect==17.3.*", 
-#pip = TRUE
-)
 tryCatch({
   # --- STEP 1: Find or Install a Conda Installation ---
   
